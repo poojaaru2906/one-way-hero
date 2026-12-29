@@ -71,6 +71,14 @@ let hazards = [
   { x: 2190, y: 456, width: 90, height: 84 },
 ];
 
+let dangerousObjects = [
+  { x: 470, y: 426, width: 24, height: 40, type: "spikes" },
+  { x: 930, y: 438, width: 46, height: 28, type: "fire" },
+  { x: 1570, y: 420, width: 30, height: 46, type: "spikes" },
+  { x: 2140, y: 438, width: 46, height: 28, type: "fire" },
+  { x: 2640, y: 420, width: 30, height: 46, type: "spikes" },
+];
+
 let beacon = { x: 3060, y: 360, width: 28, height: 106 };
 let environmentSwitches = [
   { x: 910, y: 436, width: 28, height: 30, active: false, targetPlatform: 7 },
@@ -140,6 +148,17 @@ function loadLevel2() {
     { x: 2400, y: 456, width: 100, height: 84 },
   ];
 
+  dangerousObjects = [
+    { x: 340, y: 426, width: 28, height: 40, type: "spikes" },
+    { x: 810, y: 438, width: 52, height: 28, type: "fire" },
+    { x: 1210, y: 426, width: 28, height: 40, type: "spikes" },
+    { x: 1550, y: 438, width: 52, height: 28, type: "fire" },
+    { x: 2080, y: 426, width: 28, height: 40, type: "spikes" },
+    { x: 2360, y: 438, width: 52, height: 28, type: "fire" },
+    { x: 2710, y: 426, width: 28, height: 40, type: "spikes" },
+    { x: 3010, y: 438, width: 52, height: 28, type: "fire" },
+  ];
+
   beacon = { x: 3360, y: 360, width: 28, height: 106 };
   environmentSwitches = [
     { x: 720, y: 436, width: 28, height: 30, active: false, targetPlatform: 8 },
@@ -190,6 +209,15 @@ function resetGame() {
   environmentSwitches.forEach((environmentSwitch) => {
     environmentSwitch.active = false;
   });
+  if (currentLevel === 1) {
+    dangerousObjects = [
+      { x: 470, y: 426, width: 24, height: 40, type: "spikes" },
+      { x: 930, y: 438, width: 46, height: 28, type: "fire" },
+      { x: 1570, y: 420, width: 30, height: 46, type: "spikes" },
+      { x: 2140, y: 438, width: 46, height: 28, type: "fire" },
+      { x: 2640, y: 420, width: 30, height: 46, type: "spikes" },
+    ];
+  }
   state = "playing";
   startScreen.classList.add("hidden");
   statusElement.classList.add("hidden");
@@ -319,6 +347,10 @@ function update() {
     endGame("You hit the void — press R to retry");
   }
 
+  if (dangerousObjects.some((dangerousObject) => intersects(player, dangerousObject))) {
+    endGame("You touched a dangerous object — press R to retry");
+  }
+
   if (intersects(player, beacon)) completeLevel();
 
   cameraX = Math.max(0, Math.min(player.x - canvas.width * 0.35, world.width - canvas.width));
@@ -411,6 +443,44 @@ function drawPlatforms() {
   for (const hazard of hazards) {
     ctx.fillStyle = "#ef4444";
     ctx.fillRect(hazard.x - cameraX, hazard.y, hazard.width, hazard.height);
+  }
+}
+
+function drawDangerousObjects() {
+  for (const dangerousObject of dangerousObjects) {
+    const x = dangerousObject.x - cameraX;
+
+    if (dangerousObject.type === "spikes") {
+      ctx.fillStyle = "#fb7185";
+      ctx.beginPath();
+      ctx.moveTo(x, dangerousObject.y + dangerousObject.height);
+      ctx.lineTo(x + dangerousObject.width / 2, dangerousObject.y);
+      ctx.lineTo(x + dangerousObject.width, dangerousObject.y + dangerousObject.height);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#fecdd3";
+      ctx.stroke();
+      continue;
+    }
+
+    const glow = ctx.createRadialGradient(
+      x + dangerousObject.width / 2,
+      dangerousObject.y + dangerousObject.height / 2,
+      2,
+      x + dangerousObject.width / 2,
+      dangerousObject.y + dangerousObject.height / 2,
+      dangerousObject.width,
+    );
+    glow.addColorStop(0, "#fef08a");
+    glow.addColorStop(0.45, "#fb923c");
+    glow.addColorStop(1, "rgba(239, 68, 68, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(
+      x - 10,
+      dangerousObject.y - 10,
+      dangerousObject.width + 20,
+      dangerousObject.height + 20,
+    );
   }
 }
 
@@ -522,6 +592,7 @@ function drawPlayer() {
 function draw() {
   drawBackground();
   drawPlatforms();
+  drawDangerousObjects();
   drawEnvironmentSwitches();
   drawGuideSigns();
   drawBeacon();
