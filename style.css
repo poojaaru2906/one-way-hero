@@ -139,6 +139,30 @@ canvas {
   touch-action: none;
 }
 
+.objective {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  max-width: calc(100% - 32px);
+  padding: 9px 13px;
+  border: 1px solid rgba(94, 234, 212, 0.38);
+  border-radius: 10px;
+  background: rgba(7, 17, 31, 0.78);
+  color: #e2e8f0;
+  font-size: clamp(0.7rem, 1.8vw, 0.88rem);
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.objective span {
+  display: block;
+  margin-bottom: 2px;
+  color: #5eead4;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
 .status {
   position: absolute;
   left: 50%;
@@ -152,6 +176,15 @@ canvas {
   font-weight: 700;
   backdrop-filter: blur(8px);
   pointer-events: none;
+}
+
+.status.completed {
+  border-color: #5eead4;
+  background: rgba(7, 17, 31, 0.94);
+  color: #5eead4;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  text-align: center;
+  box-shadow: 0 0 32px rgba(94, 234, 212, 0.22);
 }
 
 .status.hidden {

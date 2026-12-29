@@ -90,6 +90,7 @@ function resetGame() {
   state = "playing";
   startScreen.classList.add("hidden");
   statusElement.classList.add("hidden");
+  statusElement.classList.remove("completed");
 }
 
 function intersects(a, b) {
@@ -176,9 +177,7 @@ function update() {
     endGame("You hit the void — press R to retry");
   }
 
-  if (intersects(player, beacon)) {
-    endGame("Beacon reached! You are the hero!");
-  }
+  if (intersects(player, beacon)) completeLevel();
 
   cameraX = Math.max(0, Math.min(player.x - canvas.width * 0.35, world.width - canvas.width));
 }
@@ -187,6 +186,13 @@ function endGame(message) {
   state = "ended";
   statusElement.textContent = message;
   statusElement.classList.remove("hidden");
+}
+
+function completeLevel() {
+  state = "ended";
+  statusElement.textContent = "LEVEL 1 COMPLETED!";
+  statusElement.classList.remove("hidden");
+  statusElement.classList.add("completed");
 }
 
 function drawBackground() {
