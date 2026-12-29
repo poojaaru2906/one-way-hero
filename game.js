@@ -29,6 +29,9 @@ const player = {
   speed: 4.8,
   jumpForce: -13,
   grounded: false,
+  facing: 1,
+  walkCycle: 0,
+  animationState: "standing",
 };
 
 const platforms = [
@@ -71,6 +74,9 @@ function resetGame() {
   player.velocityX = 0;
   player.velocityY = 0;
   player.grounded = false;
+  player.facing = 1;
+  player.walkCycle = 0;
+  player.animationState = "standing";
   cameraX = 0;
   state = "playing";
   startScreen.classList.add("hidden");
@@ -91,6 +97,9 @@ function update() {
 
   player.velocityX =
     (keys.right ? player.speed : 0) - (keys.left ? player.speed : 0);
+  if (player.velocityX < 0) player.facing = -1;
+  if (player.velocityX > 0) player.facing = 1;
+
   if (keys.jump && player.grounded) {
     player.velocityY = player.jumpForce;
     player.grounded = false;
@@ -99,6 +108,20 @@ function update() {
   player.velocityY = Math.min(player.velocityY + 0.65, 18);
   player.x += player.velocityX;
   player.x = Math.max(0, Math.min(player.x, world.width - player.width));
+
+  if (Math.abs(player.velocityX) > 0 && player.grounded) {
+    player.walkCycle += Math.abs(player.velocityX) * 0.16;
+  } else {
+    player.walkCycle = 0;
+  }
+
+  if (!player.grounded) {
+    player.animationState = player.velocityY < 0 ? "jumping" : "falling";
+  } else if (Math.abs(player.velocityX) > 0) {
+    player.animationState = "walking";
+  } else {
+    player.animationState = "standing";
+  }
 
   const previousY = player.y;
   player.y += player.velocityY;
@@ -228,27 +251,46 @@ function drawBeacon() {
 function drawPlayer() {
   const x = player.x - cameraX;
   const y = player.y;
+  const walkBob =
+    player.animationState === "walking"
+      ? Math.round(Math.sin(player.walkCycle) * 2)
+      : 0;
+  const armSwing =
+    player.animationState === "walking"
+      ? Math.round(Math.sin(player.walkCycle) * 4)
+      : 0;
+  const airborneTilt =
+    player.animationState === "jumping"
+      ? -2
+      : player.animationState === "falling"
+        ? 2
+        : 0;
 
   ctx.fillStyle = "#fbbf24";
-  ctx.fillRect(x + 12, y + 2, 18, 12);
+  ctx.fillRect(x + 12, y + 2 + walkBob, 18, 12);
 
   ctx.fillStyle = "#38bdf8";
-  ctx.fillRect(x + 7, y + 14, 28, 24);
+  ctx.fillRect(x + 7, y + 14 + walkBob, 28, 24);
 
   ctx.fillStyle = "#e2e8f0";
-  ctx.fillRect(x + 11, y + 18, 20, 8);
+  ctx.fillRect(x + 11, y + 18 + walkBob, 20, 8);
   ctx.fillStyle = "#07111f";
-  ctx.fillRect(x + 24, y + 20, 4, 4);
+  ctx.fillRect(
+    x + (player.facing === 1 ? 24 : 14),
+    y + 20 + walkBob,
+    4,
+    4,
+  );
 
   ctx.fillStyle = "#2563eb";
-  ctx.fillRect(x + 4, y + 38, 34, 8);
+  ctx.fillRect(x + 4, y + 38 + walkBob, 34, 8);
 
   ctx.fillStyle = "#0f172a";
-  ctx.fillRect(x + 8, y + 46, 10, 12);
-  ctx.fillRect(x + 24, y + 46, 10, 12);
+  ctx.fillRect(x + 8 + armSwing, y + 46 + walkBob, 10, 12);
+  ctx.fillRect(x + 24 - armSwing, y + 46 - walkBob, 10, 12);
 
   ctx.fillStyle = "#5eead4";
-  ctx.fillRect(x + 15, y + 27, 12, 5);
+  ctx.fillRect(x + 15, y + 27 + walkBob + airborneTilt, 12, 5);
 }
 
 function draw() {
