@@ -219,6 +219,36 @@ canvas {
   animation: timer-pulse 700ms ease-in-out infinite alternate;
 }
 
+.level2-energy {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  padding: 9px 13px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 10px;
+  background: rgba(7, 17, 31, 0.78);
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.level2-energy strong {
+  margin-left: 6px;
+  color: #fbbf24;
+  font-size: 1.05rem;
+}
+
+.level2-energy.empty strong {
+  color: #fb7185;
+}
+
+.level2-energy.hidden {
+  display: none;
+}
+
 @keyframes timer-pulse {
   to {
     transform: scale(1.12);

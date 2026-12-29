@@ -8,6 +8,8 @@ const playButton = document.getElementById("playButton");
 const scoreValue = document.getElementById("scoreValue");
 const timerDisplay = document.getElementById("timerDisplay");
 const timerValue = document.getElementById("timerValue");
+const level2EnergyDisplay = document.getElementById("level2Energy");
+const energyValue = document.getElementById("energyValue");
 
 const world = {
   width: 3200,
@@ -89,6 +91,7 @@ let score = 0;
 let highestProgressScore = 0;
 let remainingTime = 60;
 let timerStartedAt = 0;
+let level2Energy = 3;
 
 const progressScoreStep = 10;
 const beaconBonus = 500;
@@ -116,6 +119,10 @@ function resetGame() {
   timerStartedAt = performance.now();
   timerValue.textContent = levelTimeLimit.toString();
   timerDisplay.classList.remove("warning");
+  level2Energy = 3;
+  energyValue.textContent = level2Energy.toString();
+  level2EnergyDisplay.classList.remove("empty");
+  level2EnergyDisplay.classList.add("hidden");
   environmentSwitches.forEach((environmentSwitch) => {
     environmentSwitch.active = false;
   });
@@ -187,7 +194,16 @@ function update() {
       player.y + player.height >= environmentSwitch.y &&
       player.y < environmentSwitch.y + environmentSwitch.height
     ) {
+      if (level2Energy === 0) {
+        endGame("GAME OVER - NO ENERGY REMAINING");
+        return;
+      }
+
       environmentSwitch.active = true;
+      level2EnergyDisplay.classList.remove("hidden");
+      level2Energy = Math.max(0, level2Energy - 1);
+      energyValue.textContent = level2Energy.toString();
+      level2EnergyDisplay.classList.toggle("empty", level2Energy === 0);
       updateScore(100);
     }
   }
