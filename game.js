@@ -10,6 +10,7 @@ const timerDisplay = document.getElementById("timerDisplay");
 const timerValue = document.getElementById("timerValue");
 const level2EnergyDisplay = document.getElementById("level2Energy");
 const energyValue = document.getElementById("energyValue");
+const objective = document.getElementById("objective");
 
 const world = {
   width: 3200,
@@ -39,7 +40,7 @@ const player = {
   animationState: "standing",
 };
 
-const platforms = [
+let platforms = [
   // Level 1: short, forgiving ground gaps and progressively higher steps.
   { x: 0, y: 466, width: 520, height: 74 },
   { x: 610, y: 466, width: 430, height: 74 },
@@ -62,7 +63,7 @@ const platforms = [
   { x: 2700, y: 315, width: 165, height: 18 },
 ];
 
-const hazards = [
+let hazards = [
   // The gaps themselves are the simple hazards in Level 1.
   { x: 520, y: 456, width: 90, height: 84 },
   { x: 1040, y: 456, width: 80, height: 84 },
@@ -70,13 +71,13 @@ const hazards = [
   { x: 2190, y: 456, width: 90, height: 84 },
 ];
 
-const beacon = { x: 3060, y: 360, width: 28, height: 106 };
-const environmentSwitches = [
+let beacon = { x: 3060, y: 360, width: 28, height: 106 };
+let environmentSwitches = [
   { x: 910, y: 436, width: 28, height: 30, active: false, targetPlatform: 7 },
   { x: 2260, y: 436, width: 28, height: 30, active: false, targetPlatform: 10 },
 ];
 
-const guideSigns = [
+let guideSigns = [
   { x: 120, y: 430, text: "MOVE RIGHT", subtext: "Arrow keys or A / D" },
   { x: 300, y: 305, text: "JUMP OVER GAPS", subtext: "Press Space" },
   { x: 540, y: 255, text: "JUMP THROUGH BELOW", subtext: "Then land on top" },
@@ -92,6 +93,7 @@ let highestProgressScore = 0;
 let remainingTime = 60;
 let timerStartedAt = 0;
 let level2Energy = 3;
+let currentLevel = 1;
 
 const progressScoreStep = 10;
 const beaconBonus = 500;
@@ -100,6 +102,67 @@ const levelTimeLimit = 60;
 function updateScore(points) {
   score += points;
   scoreValue.textContent = score.toString();
+}
+
+function loadLevel2() {
+  currentLevel = 2;
+  world.width = 3500;
+  player.startX = 70;
+  player.startY = 378;
+  player.speed = 4.8;
+  player.jumpForce = -13;
+
+  platforms = [
+    { x: 0, y: 466, width: 430, height: 74 },
+    { x: 520, y: 466, width: 360, height: 74 },
+    { x: 980, y: 466, width: 410, height: 74 },
+    { x: 1490, y: 466, width: 380, height: 74 },
+    { x: 1970, y: 466, width: 430, height: 74 },
+    { x: 2500, y: 466, width: 1000, height: 74 },
+    { x: 230, y: 365, width: 135, height: 18 },
+    { x: 455, y: 300, width: 115, height: 18 },
+    { x: 760, y: 340, width: 120, height: 18 },
+    { x: 980, y: 270, width: 110, height: 18 },
+    { x: 1190, y: 325, width: 135, height: 18 },
+    { x: 1460, y: 250, width: 105, height: 18 },
+    { x: 1740, y: 340, width: 125, height: 18 },
+    { x: 1990, y: 275, width: 115, height: 18 },
+    { x: 2270, y: 340, width: 130, height: 18 },
+    { x: 2640, y: 290, width: 115, height: 18 },
+    { x: 2910, y: 225, width: 125, height: 18 },
+  ];
+
+  hazards = [
+    { x: 430, y: 456, width: 90, height: 84 },
+    { x: 880, y: 456, width: 100, height: 84 },
+    { x: 1390, y: 456, width: 100, height: 84 },
+    { x: 1870, y: 456, width: 100, height: 84 },
+    { x: 2400, y: 456, width: 100, height: 84 },
+  ];
+
+  beacon = { x: 3360, y: 360, width: 28, height: 106 };
+  environmentSwitches = [
+    { x: 720, y: 436, width: 28, height: 30, active: false, targetPlatform: 8 },
+    { x: 1880, y: 436, width: 28, height: 30, active: false, targetPlatform: 13 },
+    { x: 2800, y: 436, width: 28, height: 30, active: false, targetPlatform: 15 },
+  ];
+  guideSigns = [
+    { x: 150, y: 430, text: "LEVEL 2", subtext: "Tighter jumps - limited energy" },
+    { x: 720, y: 365, text: "SWITCH ONE", subtext: "Uses 1 energy" },
+    { x: 1880, y: 365, text: "SWITCH TWO", subtext: "Reveals the next route" },
+    { x: 2800, y: 365, text: "FINAL SWITCH", subtext: "One route remains" },
+  ];
+
+  objective.innerHTML =
+    "<span>LEVEL 2 OBJECTIVE</span>Reach the beacon using 3 switch activations";
+  level2EnergyDisplay.classList.remove("hidden");
+  level2Energy = 3;
+  energyValue.textContent = "3";
+  level2EnergyDisplay.classList.remove("empty");
+  remainingTime = 45;
+  timerStartedAt = performance.now();
+  timerValue.textContent = "45";
+  timerDisplay.classList.remove("warning");
 }
 
 function resetGame() {
@@ -115,14 +178,15 @@ function resetGame() {
   score = 0;
   highestProgressScore = 0;
   scoreValue.textContent = "0";
-  remainingTime = levelTimeLimit;
+  const activeTimeLimit = currentLevel === 2 ? 45 : levelTimeLimit;
+  remainingTime = activeTimeLimit;
   timerStartedAt = performance.now();
-  timerValue.textContent = levelTimeLimit.toString();
+  timerValue.textContent = activeTimeLimit.toString();
   timerDisplay.classList.remove("warning");
   level2Energy = 3;
   energyValue.textContent = level2Energy.toString();
   level2EnergyDisplay.classList.remove("empty");
-  level2EnergyDisplay.classList.add("hidden");
+  if (currentLevel === 1) level2EnergyDisplay.classList.add("hidden");
   environmentSwitches.forEach((environmentSwitch) => {
     environmentSwitch.active = false;
   });
@@ -277,11 +341,17 @@ function endGame(message) {
 }
 
 function completeLevel() {
-  state = "ended";
   updateScore(beaconBonus);
-  statusElement.textContent = "LEVEL 1 COMPLETED!";
   statusElement.classList.remove("hidden");
   statusElement.classList.add("completed");
+
+  if (currentLevel === 1) {
+    state = "level1Complete";
+    statusElement.textContent = "LEVEL 1 COMPLETED! Press Enter for Level 2";
+  } else {
+    state = "ended";
+    statusElement.textContent = "LEVEL 2 COMPLETED!";
+  }
 }
 
 function drawBackground() {
@@ -482,6 +552,10 @@ function setKey(event, pressed) {
   if (event.code === "ArrowUp" || event.code === "Space") keys.jump = pressed;
 
   if (pressed && event.code === "Enter" && state === "ready") resetGame();
+  if (pressed && event.code === "Enter" && state === "level1Complete") {
+    loadLevel2();
+    resetGame();
+  }
   if (pressed && event.code === "KeyR") resetGame();
 }
 
