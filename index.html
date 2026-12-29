@@ -22,7 +22,13 @@
         <canvas id="gameCanvas" width="960" height="540">
           Your browser does not support HTML5 Canvas.
         </canvas>
-        <div id="status" class="status" role="status">Press Enter to start</div>
+        <div id="startScreen" class="start-screen">
+          <p class="start-kicker">A tiny journey, a long way forward</p>
+          <h2>One Way Hero</h2>
+          <p>Cross the ruins, avoid the void, and find the beacon.</p>
+          <button id="playButton" type="button">Play Now <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="status" class="status hidden" role="status"></div>
       </section>
 
       <footer>

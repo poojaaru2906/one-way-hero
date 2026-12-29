@@ -3,6 +3,8 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 const statusElement = document.getElementById("status");
+const startScreen = document.getElementById("startScreen");
+const playButton = document.getElementById("playButton");
 
 const world = {
   width: 3200,
@@ -60,6 +62,7 @@ function resetGame() {
   player.grounded = false;
   cameraX = 0;
   state = "playing";
+  startScreen.classList.add("hidden");
   statusElement.classList.add("hidden");
 }
 
@@ -132,6 +135,16 @@ function drawBackground() {
   gradient.addColorStop(1, "#07111f");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "rgba(94, 234, 212, 0.12)";
+  ctx.beginPath();
+  ctx.arc(760, 115, 54, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(94, 234, 212, 0.28)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(760, 115, 68, 0, Math.PI * 2);
+  ctx.stroke();
 
   ctx.fillStyle = "rgba(94, 234, 212, 0.08)";
   for (let i = 0; i < 12; i += 1) {
@@ -238,9 +251,11 @@ window.addEventListener("blur", () => {
   keys.jump = false;
 });
 
+playButton.addEventListener("click", resetGame);
+
 canvas.addEventListener("pointerdown", () => {
-  if (state === "ready" || state === "ended") resetGame();
-  keys.jump = true;
+  if (state === "ready") resetGame();
+  if (state === "playing") keys.jump = true;
 });
 
 canvas.addEventListener("pointerup", () => {
