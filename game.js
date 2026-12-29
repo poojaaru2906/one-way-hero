@@ -32,16 +32,25 @@ const player = {
 };
 
 const platforms = [
+  // Ground sections are separated by gaps that require a jump.
   { x: 0, y: 466, width: 520, height: 74 },
   { x: 610, y: 466, width: 430, height: 74 },
   { x: 1120, y: 466, width: 510, height: 74 },
   { x: 1710, y: 466, width: 480, height: 74 },
   { x: 2280, y: 466, width: 920, height: 74 },
-  { x: 360, y: 350, width: 150, height: 22 },
-  { x: 850, y: 345, width: 170, height: 22 },
-  { x: 1320, y: 330, width: 180, height: 22 },
-  { x: 1870, y: 350, width: 170, height: 22 },
-  { x: 2470, y: 340, width: 180, height: 22 },
+
+  // Elevated one-way platforms vary in height, width, and distance.
+  { x: 300, y: 380, width: 128, height: 18 },
+  { x: 520, y: 325, width: 170, height: 18 },
+  { x: 790, y: 375, width: 112, height: 18 },
+  { x: 960, y: 300, width: 190, height: 18 },
+  { x: 1260, y: 365, width: 145, height: 18 },
+  { x: 1480, y: 275, width: 120, height: 18 },
+  { x: 1740, y: 350, width: 155, height: 18 },
+  { x: 1960, y: 285, width: 130, height: 18 },
+  { x: 2180, y: 385, width: 110, height: 18 },
+  { x: 2390, y: 320, width: 175, height: 18 },
+  { x: 2680, y: 250, width: 150, height: 18 },
 ];
 
 const hazards = [
@@ -112,6 +121,19 @@ function update() {
       player.velocityY = 0;
       player.grounded = true;
     }
+  }
+
+  // Recheck support after collision resolution so walking off an edge makes
+  // the hero fall instead of remaining grounded on the previous platform.
+  if (player.grounded) {
+    const isSupported = platforms.some(
+      (platform) =>
+        player.x + player.width > platform.x &&
+        player.x < platform.x + platform.width &&
+        Math.abs(player.y + player.height - platform.y) < 1,
+    );
+
+    if (!isSupported) player.grounded = false;
   }
 
   if (player.y > world.height + 100) {
