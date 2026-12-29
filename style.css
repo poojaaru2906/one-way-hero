@@ -188,6 +188,43 @@ canvas {
   text-align: right;
 }
 
+.timer-display {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 13px;
+  border: 1px solid rgba(94, 234, 212, 0.38);
+  border-radius: 10px;
+  background: rgba(7, 17, 31, 0.78);
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.timer-display strong {
+  display: inline-block;
+  min-width: 2ch;
+  margin-left: 6px;
+  color: #fbbf24;
+  font-size: 1.05rem;
+  text-align: right;
+}
+
+.timer-display.warning strong {
+  color: #fb7185;
+  animation: timer-pulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes timer-pulse {
+  to {
+    transform: scale(1.12);
+  }
+}
+
 .status {
   position: absolute;
   left: 50%;

@@ -6,6 +6,8 @@ const statusElement = document.getElementById("status");
 const startScreen = document.getElementById("startScreen");
 const playButton = document.getElementById("playButton");
 const scoreValue = document.getElementById("scoreValue");
+const timerDisplay = document.getElementById("timerDisplay");
+const timerValue = document.getElementById("timerValue");
 
 const world = {
   width: 3200,
@@ -79,9 +81,12 @@ let state = "ready";
 let animationFrame = 0;
 let score = 0;
 let highestProgressScore = 0;
+let remainingTime = 60;
+let timerStartedAt = 0;
 
 const progressScoreStep = 10;
 const beaconBonus = 500;
+const levelTimeLimit = 60;
 
 function updateScore(points) {
   score += points;
@@ -101,6 +106,10 @@ function resetGame() {
   score = 0;
   highestProgressScore = 0;
   scoreValue.textContent = "0";
+  remainingTime = levelTimeLimit;
+  timerStartedAt = performance.now();
+  timerValue.textContent = levelTimeLimit.toString();
+  timerDisplay.classList.remove("warning");
   state = "playing";
   startScreen.classList.add("hidden");
   statusElement.classList.add("hidden");
@@ -118,6 +127,16 @@ function intersects(a, b) {
 
 function update() {
   if (state !== "playing") return;
+
+  const elapsedSeconds = (performance.now() - timerStartedAt) / 1000;
+  remainingTime = Math.max(0, Math.ceil(levelTimeLimit - elapsedSeconds));
+  timerValue.textContent = remainingTime.toString();
+  timerDisplay.classList.toggle("warning", remainingTime <= 10);
+
+  if (remainingTime === 0) {
+    endGame("GAME OVER - TIME EXPIRED");
+    return;
+  }
 
   player.velocityX =
     (keys.right ? player.speed : 0) - (keys.left ? player.speed : 0);
@@ -209,6 +228,7 @@ function endGame(message) {
   state = "ended";
   statusElement.textContent = message;
   statusElement.classList.remove("hidden");
+  statusElement.classList.remove("completed");
 }
 
 function completeLevel() {
