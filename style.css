@@ -219,6 +219,23 @@ canvas {
   animation: timer-pulse 700ms ease-in-out infinite alternate;
 }
 
+.hud-restart {
+  position: absolute;
+  top: 58px;
+  right: 16px;
+  z-index: 3;
+  padding: 7px 11px;
+  border: 1px solid rgba(148, 163, 184, 0.55);
+  border-radius: 999px;
+  background: rgba(7, 17, 31, 0.78);
+  color: #e2e8f0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  backdrop-filter: blur(6px);
+}
+
 .level2-energy {
   position: absolute;
   bottom: 16px;
@@ -347,6 +364,36 @@ canvas {
   color: #94a3b8;
 }
 
+.touch-controls {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 3;
+  display: none;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.touch-controls button {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(94, 234, 212, 0.55);
+  border-radius: 14px;
+  background: rgba(7, 17, 31, 0.82);
+  color: #f8fafc;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  touch-action: none;
+  backdrop-filter: blur(6px);
+}
+
+.touch-controls button:last-child {
+  width: 72px;
+  color: #5eead4;
+}
+
 .status.game-over {
   border-color: #fb7185;
   background: rgba(15, 23, 42, 0.94);
@@ -354,6 +401,47 @@ canvas {
   font-size: clamp(1.1rem, 3vw, 1.6rem);
   text-align: center;
   box-shadow: 0 0 32px rgba(251, 113, 133, 0.22);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+
+  .level2-energy,
+  .sound-toggle {
+    bottom: 76px;
+  }
+}
+
+@media (max-width: 520px) {
+  body {
+    padding: 10px;
+  }
+
+  .objective {
+    top: 8px;
+    left: 8px;
+  }
+
+  .score-display,
+  .timer-display,
+  .hud-restart {
+    top: 8px;
+  }
+
+  .score-display {
+    right: 8px;
+  }
+
+  .hud-restart {
+    top: 54px;
+    right: 8px;
+  }
+
+  .timer-display {
+    top: 54px;
+  }
 }
 
 .status.hidden {

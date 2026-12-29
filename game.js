@@ -15,6 +15,10 @@ const pauseOverlay = document.getElementById("pauseOverlay");
 const resumeButton = document.getElementById("resumeButton");
 const restartButton = document.getElementById("restartButton");
 const soundToggle = document.getElementById("soundToggle");
+const hudRestartButton = document.getElementById("hudRestartButton");
+const touchLeft = document.getElementById("touchLeft");
+const touchRight = document.getElementById("touchRight");
+const touchJump = document.getElementById("touchJump");
 
 const world = {
   width: 3200,
@@ -332,17 +336,19 @@ function update() {
       player.y + player.height >= environmentSwitch.y &&
       player.y < environmentSwitch.y + environmentSwitch.height
     ) {
-      if (level2Energy === 0) {
+      if (currentLevel === 2 && level2Energy === 0) {
         endGame("GAME OVER - NO ENERGY REMAINING");
         return;
       }
 
       environmentSwitch.active = true;
       playSound("switch");
-      level2EnergyDisplay.classList.remove("hidden");
-      level2Energy = Math.max(0, level2Energy - 1);
-      energyValue.textContent = level2Energy.toString();
-      level2EnergyDisplay.classList.toggle("empty", level2Energy === 0);
+      if (currentLevel === 2) {
+        level2EnergyDisplay.classList.remove("hidden");
+        level2Energy = Math.max(0, level2Energy - 1);
+        energyValue.textContent = level2Energy.toString();
+        level2EnergyDisplay.classList.toggle("empty", level2Energy === 0);
+      }
       updateScore(100);
     }
   }
@@ -702,11 +708,31 @@ function togglePause() {
 
 resumeButton.addEventListener("click", togglePause);
 restartButton.addEventListener("click", resetGame);
+hudRestartButton.addEventListener("click", resetGame);
 soundToggle.addEventListener("click", () => {
   soundEnabled = !soundEnabled;
   soundToggle.textContent = soundEnabled ? "Sound ON" : "Sound OFF";
   soundToggle.setAttribute("aria-pressed", soundEnabled.toString());
 });
+
+function bindTouchControl(button, keyName) {
+  button.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    button.setPointerCapture(event.pointerId);
+    keys[keyName] = true;
+  });
+  const release = (event) => {
+    event.preventDefault();
+    keys[keyName] = false;
+  };
+  button.addEventListener("pointerup", release);
+  button.addEventListener("pointercancel", release);
+  button.addEventListener("lostpointercapture", release);
+}
+
+bindTouchControl(touchLeft, "left");
+bindTouchControl(touchRight, "right");
+bindTouchControl(touchJump, "jump");
 
 window.addEventListener("keydown", (event) => {
   setKey(event, true);
