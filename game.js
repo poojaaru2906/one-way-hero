@@ -96,14 +96,18 @@ function update() {
   player.grounded = false;
 
   for (const platform of platforms) {
+    const previousBottom = previousY + player.height;
+    const currentBottom = player.y + player.height;
     const horizontalOverlap =
       player.x + player.width > platform.x &&
       player.x < platform.x + platform.width;
-    const crossedTop =
-      previousY + player.height <= platform.y &&
-      player.y + player.height >= platform.y;
+    const crossedPlatformTop =
+      previousBottom <= platform.y &&
+      currentBottom >= platform.y;
 
-    if (horizontalOverlap && crossedTop && player.velocityY >= 0) {
+    // A platform is solid only when the hero crosses its top while falling.
+    // Rising heroes pass through from below, and sides/bottoms are never solid.
+    if (horizontalOverlap && crossedPlatformTop && player.velocityY >= 0) {
       player.y = platform.y - player.height;
       player.velocityY = 0;
       player.grounded = true;
