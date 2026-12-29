@@ -14,6 +14,7 @@ const objective = document.getElementById("objective");
 const pauseOverlay = document.getElementById("pauseOverlay");
 const resumeButton = document.getElementById("resumeButton");
 const restartButton = document.getElementById("restartButton");
+const soundToggle = document.getElementById("soundToggle");
 
 const world = {
   width: 3200,
@@ -107,6 +108,39 @@ let level2Energy = 3;
 let currentLevel = 1;
 let pausedAt = 0;
 let pausedDuration = 0;
+let soundEnabled = true;
+let audioContext;
+
+function playSound(type) {
+  if (!soundEnabled) return;
+
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+  audioContext ||= new AudioContextClass();
+
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  const now = audioContext.currentTime;
+  const settings = {
+    jump: [420, 720, 0.12, "sine"],
+    landing: [180, 90, 0.09, "triangle"],
+    switch: [520, 1040, 0.18, "square"],
+    win: [440, 880, 0.45, "triangle"],
+    lose: [220, 55, 0.45, "sawtooth"],
+  };
+  const [startFrequency, endFrequency, duration, waveType] = settings[type];
+
+  oscillator.type = waveType;
+  oscillator.frequency.setValueAtTime(startFrequency, now);
+  oscillator.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.start(now);
+  oscillator.stop(now + duration);
+}
 
 const progressScoreStep = 10;
 const beaconBonus = 500;
@@ -262,6 +296,7 @@ function update() {
   if (keys.jump && player.grounded) {
     player.velocityY = player.jumpForce;
     player.grounded = false;
+    playSound("jump");
   }
 
   player.velocityY = Math.min(player.velocityY + 0.65, 18);
@@ -300,6 +335,7 @@ function update() {
       }
 
       environmentSwitch.active = true;
+      playSound("switch");
       level2EnergyDisplay.classList.remove("hidden");
       level2Energy = Math.max(0, level2Energy - 1);
       energyValue.textContent = level2Energy.toString();
@@ -330,6 +366,7 @@ function update() {
     if (horizontalOverlap && crossedPlatformTop && player.velocityY >= 0) {
       player.y = platform.y - player.height;
       player.velocityY = 0;
+      if (!player.grounded) playSound("landing");
       player.grounded = true;
     }
   }
@@ -375,6 +412,7 @@ function update() {
 
 function endGame(message) {
   state = "ended";
+  playSound("lose");
   statusElement.textContent = message;
   statusElement.classList.remove("hidden");
   statusElement.classList.remove("completed");
@@ -383,6 +421,7 @@ function endGame(message) {
 
 function completeLevel() {
   updateScore(beaconBonus);
+  playSound("win");
   statusElement.classList.remove("hidden");
   statusElement.classList.remove("game-over");
   statusElement.classList.add("completed");
@@ -660,6 +699,11 @@ function togglePause() {
 
 resumeButton.addEventListener("click", togglePause);
 restartButton.addEventListener("click", resetGame);
+soundToggle.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.textContent = soundEnabled ? "Sound ON" : "Sound OFF";
+  soundToggle.setAttribute("aria-pressed", soundEnabled.toString());
+});
 
 window.addEventListener("keydown", (event) => {
   setKey(event, true);
