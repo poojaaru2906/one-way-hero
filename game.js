@@ -18,10 +18,12 @@ const keys = {
 };
 
 const player = {
+  startX: 80,
+  startY: 378,
   x: 80,
-  y: 380,
-  width: 34,
-  height: 46,
+  y: 378,
+  width: 42,
+  height: 58,
   velocityX: 0,
   velocityY: 0,
   speed: 4.8,
@@ -55,8 +57,8 @@ let state = "ready";
 let animationFrame = 0;
 
 function resetGame() {
-  player.x = 80;
-  player.y = 380;
+  player.x = player.startX;
+  player.y = player.startY;
   player.velocityX = 0;
   player.velocityY = 0;
   player.grounded = false;
@@ -199,12 +201,28 @@ function drawBeacon() {
 
 function drawPlayer() {
   const x = player.x - cameraX;
-  ctx.fillStyle = "#f8fafc";
-  ctx.fillRect(x, player.y, player.width, player.height);
+  const y = player.y;
+
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillRect(x + 12, y + 2, 18, 12);
+
   ctx.fillStyle = "#38bdf8";
-  ctx.fillRect(x + 7, player.y + 9, 20, 8);
+  ctx.fillRect(x + 7, y + 14, 28, 24);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillRect(x + 11, y + 18, 20, 8);
   ctx.fillStyle = "#07111f";
-  ctx.fillRect(x + 22, player.y + 10, 5, 5);
+  ctx.fillRect(x + 24, y + 20, 4, 4);
+
+  ctx.fillStyle = "#2563eb";
+  ctx.fillRect(x + 4, y + 38, 34, 8);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(x + 8, y + 46, 10, 12);
+  ctx.fillRect(x + 24, y + 46, 10, 12);
+
+  ctx.fillStyle = "#5eead4";
+  ctx.fillRect(x + 15, y + 27, 12, 5);
 }
 
 function draw() {
