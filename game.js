@@ -1,0 +1,250 @@
+"use strict";
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const statusElement = document.getElementById("status");
+
+const world = {
+  width: 3200,
+  height: canvas.height,
+};
+
+const keys = {
+  left: false,
+  right: false,
+  jump: false,
+};
+
+const player = {
+  x: 80,
+  y: 380,
+  width: 34,
+  height: 46,
+  velocityX: 0,
+  velocityY: 0,
+  speed: 4.8,
+  jumpForce: -13,
+  grounded: false,
+};
+
+const platforms = [
+  { x: 0, y: 466, width: 520, height: 74 },
+  { x: 610, y: 466, width: 430, height: 74 },
+  { x: 1120, y: 466, width: 510, height: 74 },
+  { x: 1710, y: 466, width: 480, height: 74 },
+  { x: 2280, y: 466, width: 920, height: 74 },
+  { x: 360, y: 350, width: 150, height: 22 },
+  { x: 850, y: 345, width: 170, height: 22 },
+  { x: 1320, y: 330, width: 180, height: 22 },
+  { x: 1870, y: 350, width: 170, height: 22 },
+  { x: 2470, y: 340, width: 180, height: 22 },
+];
+
+const hazards = [
+  { x: 520, y: 456, width: 90, height: 84 },
+  { x: 1040, y: 456, width: 80, height: 84 },
+  { x: 1630, y: 456, width: 80, height: 84 },
+  { x: 2190, y: 456, width: 90, height: 84 },
+];
+
+const beacon = { x: 3060, y: 360, width: 28, height: 106 };
+let cameraX = 0;
+let state = "ready";
+let animationFrame = 0;
+
+function resetGame() {
+  player.x = 80;
+  player.y = 380;
+  player.velocityX = 0;
+  player.velocityY = 0;
+  player.grounded = false;
+  cameraX = 0;
+  state = "playing";
+  statusElement.classList.add("hidden");
+}
+
+function intersects(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+function update() {
+  if (state !== "playing") return;
+
+  player.velocityX =
+    (keys.right ? player.speed : 0) - (keys.left ? player.speed : 0);
+  if (keys.jump && player.grounded) {
+    player.velocityY = player.jumpForce;
+    player.grounded = false;
+  }
+
+  player.velocityY = Math.min(player.velocityY + 0.65, 18);
+  player.x += player.velocityX;
+  player.x = Math.max(0, Math.min(player.x, world.width - player.width));
+
+  const previousY = player.y;
+  player.y += player.velocityY;
+  player.grounded = false;
+
+  for (const platform of platforms) {
+    const horizontalOverlap =
+      player.x + player.width > platform.x &&
+      player.x < platform.x + platform.width;
+    const crossedTop =
+      previousY + player.height <= platform.y &&
+      player.y + player.height >= platform.y;
+
+    if (horizontalOverlap && crossedTop && player.velocityY >= 0) {
+      player.y = platform.y - player.height;
+      player.velocityY = 0;
+      player.grounded = true;
+    }
+  }
+
+  if (player.y > world.height + 100) {
+    endGame("Fall ended your journey — press R to retry");
+  }
+
+  if (hazards.some((hazard) => intersects(player, hazard))) {
+    endGame("You hit the void — press R to retry");
+  }
+
+  if (intersects(player, beacon)) {
+    endGame("Beacon reached! You are the hero!");
+  }
+
+  cameraX = Math.max(0, Math.min(player.x - canvas.width * 0.35, world.width - canvas.width));
+}
+
+function endGame(message) {
+  state = "ended";
+  statusElement.textContent = message;
+  statusElement.classList.remove("hidden");
+}
+
+function drawBackground() {
+  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  gradient.addColorStop(0, "#12264a");
+  gradient.addColorStop(1, "#07111f");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "rgba(94, 234, 212, 0.08)";
+  for (let i = 0; i < 12; i += 1) {
+    const x = (i * 137 - cameraX * 0.12) % (canvas.width + 120);
+    const y = 80 + (i % 4) * 65;
+    ctx.fillRect(x, y, 70, 3);
+  }
+
+  ctx.fillStyle = "#1e293b";
+  ctx.beginPath();
+  ctx.moveTo(0, 470);
+  ctx.lineTo(220, 270);
+  ctx.lineTo(430, 470);
+  ctx.lineTo(690, 230);
+  ctx.lineTo(960, 470);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawPlatforms() {
+  for (const platform of platforms) {
+    const x = platform.x - cameraX;
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(x, platform.y, platform.width, platform.height);
+    ctx.fillStyle = "#5eead4";
+    ctx.fillRect(x, platform.y, platform.width, 5);
+  }
+
+  for (const hazard of hazards) {
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(hazard.x - cameraX, hazard.y, hazard.width, hazard.height);
+  }
+}
+
+function drawBeacon() {
+  const x = beacon.x - cameraX;
+  const glow = ctx.createRadialGradient(
+    x + beacon.width / 2,
+    beacon.y + 45,
+    4,
+    x + beacon.width / 2,
+    beacon.y + 45,
+    70,
+  );
+  glow.addColorStop(0, "rgba(94, 234, 212, 0.9)");
+  glow.addColorStop(1, "rgba(94, 234, 212, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - 55, beacon.y - 25, 140, 160);
+  ctx.fillStyle = "#5eead4";
+  ctx.fillRect(x + 10, beacon.y, 8, beacon.height);
+}
+
+function drawPlayer() {
+  const x = player.x - cameraX;
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(x, player.y, player.width, player.height);
+  ctx.fillStyle = "#38bdf8";
+  ctx.fillRect(x + 7, player.y + 9, 20, 8);
+  ctx.fillStyle = "#07111f";
+  ctx.fillRect(x + 22, player.y + 10, 5, 5);
+}
+
+function draw() {
+  drawBackground();
+  drawPlatforms();
+  drawBeacon();
+  drawPlayer();
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 18px Segoe UI";
+  ctx.fillText(`Distance: ${Math.floor((player.x / (world.width - 120)) * 100)}%`, 24, 34);
+}
+
+function gameLoop() {
+  update();
+  draw();
+  animationFrame = requestAnimationFrame(gameLoop);
+}
+
+function setKey(event, pressed) {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", "Enter", "KeyR"].includes(event.code)) {
+    event.preventDefault();
+  }
+
+  if (event.code === "ArrowLeft" || event.code === "KeyA") keys.left = pressed;
+  if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = pressed;
+  if (event.code === "ArrowUp" || event.code === "Space") keys.jump = pressed;
+
+  if (pressed && event.code === "Enter" && state === "ready") resetGame();
+  if (pressed && event.code === "KeyR") resetGame();
+}
+
+window.addEventListener("keydown", (event) => {
+  setKey(event, true);
+});
+
+window.addEventListener("keyup", (event) => {
+  setKey(event, false);
+});
+
+window.addEventListener("blur", () => {
+  keys.left = false;
+  keys.right = false;
+  keys.jump = false;
+});
+
+canvas.addEventListener("pointerdown", () => {
+  if (state === "ready" || state === "ended") resetGame();
+  keys.jump = true;
+});
+
+canvas.addEventListener("pointerup", () => {
+  keys.jump = false;
+});
+
+gameLoop();
