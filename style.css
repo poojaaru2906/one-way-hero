@@ -279,6 +279,15 @@ canvas {
   box-shadow: 0 0 32px rgba(94, 234, 212, 0.22);
 }
 
+.status.game-over {
+  border-color: #fb7185;
+  background: rgba(15, 23, 42, 0.94);
+  color: #fda4af;
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  text-align: center;
+  box-shadow: 0 0 32px rgba(251, 113, 133, 0.22);
+}
+
 .status.hidden {
   display: none;
 }

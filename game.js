@@ -222,6 +222,7 @@ function resetGame() {
   startScreen.classList.add("hidden");
   statusElement.classList.add("hidden");
   statusElement.classList.remove("completed");
+  statusElement.classList.remove("game-over");
 }
 
 function intersects(a, b) {
@@ -370,11 +371,13 @@ function endGame(message) {
   statusElement.textContent = message;
   statusElement.classList.remove("hidden");
   statusElement.classList.remove("completed");
+  statusElement.classList.add("game-over");
 }
 
 function completeLevel() {
   updateScore(beaconBonus);
   statusElement.classList.remove("hidden");
+  statusElement.classList.remove("game-over");
   statusElement.classList.add("completed");
 
   if (currentLevel === 1) {
@@ -382,7 +385,7 @@ function completeLevel() {
     statusElement.textContent = "LEVEL 1 COMPLETED! Press Enter for Level 2";
   } else {
     state = "ended";
-    statusElement.textContent = "LEVEL 2 COMPLETED!";
+    statusElement.textContent = "CONGRATULATIONS! YOU COMPLETED THE GAME!";
   }
 }
 
