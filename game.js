@@ -5,6 +5,7 @@ const ctx = canvas.getContext("2d");
 const statusElement = document.getElementById("status");
 const startScreen = document.getElementById("startScreen");
 const playButton = document.getElementById("playButton");
+const scoreValue = document.getElementById("scoreValue");
 
 const world = {
   width: 3200,
@@ -76,6 +77,16 @@ const guideSigns = [
 let cameraX = 0;
 let state = "ready";
 let animationFrame = 0;
+let score = 0;
+let highestProgressScore = 0;
+
+const progressScoreStep = 10;
+const beaconBonus = 500;
+
+function updateScore(points) {
+  score += points;
+  scoreValue.textContent = score.toString();
+}
 
 function resetGame() {
   player.x = player.startX;
@@ -87,6 +98,9 @@ function resetGame() {
   player.walkCycle = 0;
   player.animationState = "standing";
   cameraX = 0;
+  score = 0;
+  highestProgressScore = 0;
+  scoreValue.textContent = "0";
   state = "playing";
   startScreen.classList.add("hidden");
   statusElement.classList.add("hidden");
@@ -180,6 +194,15 @@ function update() {
   if (intersects(player, beacon)) completeLevel();
 
   cameraX = Math.max(0, Math.min(player.x - canvas.width * 0.35, world.width - canvas.width));
+
+  const progressScore = Math.floor(
+    (player.x / (beacon.x - player.width)) * 100,
+  );
+  if (progressScore > highestProgressScore) {
+    const earnedPoints = (progressScore - highestProgressScore) * progressScoreStep;
+    highestProgressScore = progressScore;
+    updateScore(earnedPoints);
+  }
 }
 
 function endGame(message) {
@@ -190,6 +213,7 @@ function endGame(message) {
 
 function completeLevel() {
   state = "ended";
+  updateScore(beaconBonus);
   statusElement.textContent = "LEVEL 1 COMPLETED!";
   statusElement.classList.remove("hidden");
   statusElement.classList.add("completed");

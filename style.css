@@ -163,6 +163,31 @@ canvas {
   letter-spacing: 0.12em;
 }
 
+.score-display {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 9px 13px;
+  border: 1px solid rgba(94, 234, 212, 0.38);
+  border-radius: 10px;
+  background: rgba(7, 17, 31, 0.78);
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.score-display strong {
+  display: inline-block;
+  min-width: 3ch;
+  margin-left: 6px;
+  color: #5eead4;
+  font-size: 1.05rem;
+  text-align: right;
+}
+
 .status {
   position: absolute;
   left: 50%;
