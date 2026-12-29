@@ -117,6 +117,7 @@ function playSound(type) {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;
   audioContext ||= new AudioContextClass();
+  if (audioContext.state === "suspended") audioContext.resume();
 
   const oscillator = audioContext.createOscillator();
   const gain = audioContext.createGain();
@@ -278,8 +279,9 @@ function intersects(a, b) {
 function update() {
   if (state !== "playing") return;
 
+  const activeTimeLimit = currentLevel === 2 ? 45 : levelTimeLimit;
   const elapsedSeconds = (performance.now() - timerStartedAt - pausedDuration) / 1000;
-  remainingTime = Math.max(0, Math.ceil(levelTimeLimit - elapsedSeconds));
+  remainingTime = Math.max(0, Math.ceil(activeTimeLimit - elapsedSeconds));
   timerValue.textContent = remainingTime.toString();
   timerDisplay.classList.toggle("warning", remainingTime <= 10);
 
@@ -318,6 +320,7 @@ function update() {
   }
 
   const previousY = player.y;
+  const wasGrounded = player.grounded;
   player.y += player.velocityY;
   player.grounded = false;
 
@@ -366,7 +369,7 @@ function update() {
     if (horizontalOverlap && crossedPlatformTop && player.velocityY >= 0) {
       player.y = platform.y - player.height;
       player.velocityY = 0;
-      if (!player.grounded) playSound("landing");
+      if (!wasGrounded) playSound("landing");
       player.grounded = true;
     }
   }
