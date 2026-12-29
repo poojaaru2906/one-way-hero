@@ -69,11 +69,17 @@ const hazards = [
 ];
 
 const beacon = { x: 3060, y: 360, width: 28, height: 106 };
+const environmentSwitches = [
+  { x: 910, y: 436, width: 28, height: 30, active: false, targetPlatform: 7 },
+  { x: 2260, y: 436, width: 28, height: 30, active: false, targetPlatform: 10 },
+];
+
 const guideSigns = [
   { x: 120, y: 430, text: "MOVE RIGHT", subtext: "Arrow keys or A / D" },
   { x: 300, y: 305, text: "JUMP OVER GAPS", subtext: "Press Space" },
   { x: 540, y: 255, text: "JUMP THROUGH BELOW", subtext: "Then land on top" },
   { x: 1000, y: 260, text: "LAND FROM ABOVE", subtext: "One-way platforms" },
+  { x: 910, y: 365, text: "ACTIVATE SWITCH", subtext: "Stand on it to reveal a platform" },
   { x: 2860, y: 430, text: "FOLLOW THE BEACON", subtext: "Level 1 complete" },
 ];
 let cameraX = 0;
@@ -110,6 +116,9 @@ function resetGame() {
   timerStartedAt = performance.now();
   timerValue.textContent = levelTimeLimit.toString();
   timerDisplay.classList.remove("warning");
+  environmentSwitches.forEach((environmentSwitch) => {
+    environmentSwitch.active = false;
+  });
   state = "playing";
   startScreen.classList.add("hidden");
   statusElement.classList.add("hidden");
@@ -170,7 +179,27 @@ function update() {
   player.y += player.velocityY;
   player.grounded = false;
 
+  for (const environmentSwitch of environmentSwitches) {
+    if (
+      !environmentSwitch.active &&
+      player.x + player.width > environmentSwitch.x &&
+      player.x < environmentSwitch.x + environmentSwitch.width &&
+      player.y + player.height >= environmentSwitch.y &&
+      player.y < environmentSwitch.y + environmentSwitch.height
+    ) {
+      environmentSwitch.active = true;
+      updateScore(100);
+    }
+  }
+
   for (const platform of platforms) {
+    const platformIndex = platforms.indexOf(platform);
+    const controllingSwitch = environmentSwitches.find(
+      (environmentSwitch) =>
+        environmentSwitch.targetPlatform === platformIndex,
+    );
+    if (controllingSwitch && !controllingSwitch.active) continue;
+
     const previousBottom = previousY + player.height;
     const currentBottom = player.y + player.height;
     const horizontalOverlap =
@@ -277,15 +306,40 @@ function drawBackground() {
 function drawPlatforms() {
   for (const platform of platforms) {
     const x = platform.x - cameraX;
-    ctx.fillStyle = "#334155";
+    const platformIndex = platforms.indexOf(platform);
+    const controllingSwitch = environmentSwitches.find(
+      (environmentSwitch) =>
+        environmentSwitch.targetPlatform === platformIndex,
+    );
+    const inactive =
+      controllingSwitch && !controllingSwitch.active;
+
+    ctx.fillStyle = inactive ? "#1e293b" : "#334155";
+    ctx.globalAlpha = inactive ? 0.38 : 1;
     ctx.fillRect(x, platform.y, platform.width, platform.height);
-    ctx.fillStyle = "#5eead4";
+    ctx.fillStyle = inactive ? "#64748b" : "#5eead4";
     ctx.fillRect(x, platform.y, platform.width, 5);
+    ctx.globalAlpha = 1;
   }
 
   for (const hazard of hazards) {
     ctx.fillStyle = "#ef4444";
     ctx.fillRect(hazard.x - cameraX, hazard.y, hazard.width, hazard.height);
+  }
+}
+
+function drawEnvironmentSwitches() {
+  for (const environmentSwitch of environmentSwitches) {
+    const x = environmentSwitch.x - cameraX;
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(x, environmentSwitch.y + 19, environmentSwitch.width, 11);
+    ctx.fillStyle = environmentSwitch.active ? "#5eead4" : "#fbbf24";
+    ctx.fillRect(
+      x + (environmentSwitch.active ? 11 : 3),
+      environmentSwitch.y,
+      14,
+      22,
+    );
   }
 }
 
@@ -382,6 +436,7 @@ function drawPlayer() {
 function draw() {
   drawBackground();
   drawPlatforms();
+  drawEnvironmentSwitches();
   drawGuideSigns();
   drawBeacon();
   drawPlayer();
