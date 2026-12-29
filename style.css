@@ -279,6 +279,52 @@ canvas {
   box-shadow: 0 0 32px rgba(94, 234, 212, 0.22);
 }
 
+.pause-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 18px;
+  background: rgba(7, 17, 31, 0.82);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.pause-overlay.hidden {
+  display: none;
+}
+
+.pause-overlay p {
+  margin: 0;
+  color: #f8fafc;
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.game-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.game-controls button {
+  padding: 11px 18px;
+  border: 1px solid #5eead4;
+  border-radius: 999px;
+  background: #5eead4;
+  color: #07111f;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 800;
+}
+
+.game-controls button:last-child {
+  border-color: #475569;
+  background: #1e293b;
+  color: #e2e8f0;
+}
+
 .status.game-over {
   border-color: #fb7185;
   background: rgba(15, 23, 42, 0.94);

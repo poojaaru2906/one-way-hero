@@ -11,6 +11,9 @@ const timerValue = document.getElementById("timerValue");
 const level2EnergyDisplay = document.getElementById("level2Energy");
 const energyValue = document.getElementById("energyValue");
 const objective = document.getElementById("objective");
+const pauseOverlay = document.getElementById("pauseOverlay");
+const resumeButton = document.getElementById("resumeButton");
+const restartButton = document.getElementById("restartButton");
 
 const world = {
   width: 3200,
@@ -102,6 +105,8 @@ let remainingTime = 60;
 let timerStartedAt = 0;
 let level2Energy = 3;
 let currentLevel = 1;
+let pausedAt = 0;
+let pausedDuration = 0;
 
 const progressScoreStep = 10;
 const beaconBonus = 500;
@@ -200,6 +205,7 @@ function resetGame() {
   const activeTimeLimit = currentLevel === 2 ? 45 : levelTimeLimit;
   remainingTime = activeTimeLimit;
   timerStartedAt = performance.now();
+  pausedDuration = 0;
   timerValue.textContent = activeTimeLimit.toString();
   timerDisplay.classList.remove("warning");
   level2Energy = 3;
@@ -223,6 +229,7 @@ function resetGame() {
   statusElement.classList.add("hidden");
   statusElement.classList.remove("completed");
   statusElement.classList.remove("game-over");
+  pauseOverlay.classList.add("hidden");
 }
 
 function intersects(a, b) {
@@ -237,7 +244,7 @@ function intersects(a, b) {
 function update() {
   if (state !== "playing") return;
 
-  const elapsedSeconds = (performance.now() - timerStartedAt) / 1000;
+  const elapsedSeconds = (performance.now() - timerStartedAt - pausedDuration) / 1000;
   remainingTime = Math.max(0, Math.ceil(levelTimeLimit - elapsedSeconds));
   timerValue.textContent = remainingTime.toString();
   timerDisplay.classList.toggle("warning", remainingTime <= 10);
@@ -614,7 +621,7 @@ function gameLoop() {
 
 function setKey(event, pressed) {
   if (
-    ["ArrowLeft", "ArrowRight", "ArrowUp", "KeyA", "KeyD", "Space", "Enter", "KeyR"].includes(
+    ["ArrowLeft", "ArrowRight", "ArrowUp", "KeyA", "KeyD", "Space", "Enter", "KeyR", "KeyP"].includes(
       event.code,
     )
   ) {
@@ -625,13 +632,34 @@ function setKey(event, pressed) {
   if (event.code === "ArrowRight" || event.code === "KeyD") keys.right = pressed;
   if (event.code === "ArrowUp" || event.code === "Space") keys.jump = pressed;
 
+  if (event.repeat) return;
+
   if (pressed && event.code === "Enter" && state === "ready") resetGame();
   if (pressed && event.code === "Enter" && state === "level1Complete") {
     loadLevel2();
     resetGame();
   }
   if (pressed && event.code === "KeyR") resetGame();
+  if (pressed && event.code === "KeyP") togglePause();
 }
+
+function togglePause() {
+  if (state === "playing") {
+    pausedAt = performance.now();
+    state = "paused";
+    keys.left = false;
+    keys.right = false;
+    keys.jump = false;
+    pauseOverlay.classList.remove("hidden");
+  } else if (state === "paused") {
+    pausedDuration += performance.now() - pausedAt;
+    state = "playing";
+    pauseOverlay.classList.add("hidden");
+  }
+}
+
+resumeButton.addEventListener("click", togglePause);
+restartButton.addEventListener("click", resetGame);
 
 window.addEventListener("keydown", (event) => {
   setKey(event, true);

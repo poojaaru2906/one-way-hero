@@ -42,12 +42,20 @@
           <button id="playButton" type="button">Play Now <span aria-hidden="true">→</span></button>
         </div>
         <div id="status" class="status hidden" role="status"></div>
+        <div id="pauseOverlay" class="pause-overlay hidden" aria-live="polite">
+          <p>GAME PAUSED</p>
+          <div class="game-controls">
+            <button id="resumeButton" type="button">Resume</button>
+            <button id="restartButton" type="button">Restart</button>
+          </div>
+        </div>
       </section>
 
       <footer>
         <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> Move</span>
         <span><kbd>Space</kbd> Jump</span>
         <span><kbd>R</kbd> Restart</span>
+        <span><kbd>P</kbd> Pause / Resume</span>
       </footer>
     </main>
 
