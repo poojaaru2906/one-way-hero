@@ -35,28 +35,30 @@ const player = {
 };
 
 const platforms = [
-  // Ground sections are separated by gaps that require a jump.
+  // Level 1: short, forgiving ground gaps and progressively higher steps.
   { x: 0, y: 466, width: 520, height: 74 },
   { x: 610, y: 466, width: 430, height: 74 },
   { x: 1120, y: 466, width: 510, height: 74 },
   { x: 1710, y: 466, width: 480, height: 74 },
   { x: 2280, y: 466, width: 920, height: 74 },
 
-  // Elevated one-way platforms vary in height, width, and distance.
-  { x: 300, y: 380, width: 128, height: 18 },
-  { x: 520, y: 325, width: 170, height: 18 },
-  { x: 790, y: 375, width: 112, height: 18 },
-  { x: 960, y: 300, width: 190, height: 18 },
-  { x: 1260, y: 365, width: 145, height: 18 },
-  { x: 1480, y: 275, width: 120, height: 18 },
-  { x: 1740, y: 350, width: 155, height: 18 },
-  { x: 1960, y: 285, width: 130, height: 18 },
-  { x: 2180, y: 385, width: 110, height: 18 },
-  { x: 2390, y: 320, width: 175, height: 18 },
-  { x: 2680, y: 250, width: 150, height: 18 },
+  // Early one-way platforms teach upward passage and top-down landing.
+  { x: 260, y: 380, width: 170, height: 18 },
+  { x: 540, y: 330, width: 185, height: 18 },
+  { x: 820, y: 385, width: 150, height: 18 },
+  { x: 1000, y: 335, width: 155, height: 18 },
+
+  // Later platforms remain easy while introducing varied heights.
+  { x: 1260, y: 375, width: 180, height: 18 },
+  { x: 1520, y: 325, width: 150, height: 18 },
+  { x: 1810, y: 375, width: 170, height: 18 },
+  { x: 2050, y: 315, width: 155, height: 18 },
+  { x: 2420, y: 375, width: 190, height: 18 },
+  { x: 2700, y: 315, width: 165, height: 18 },
 ];
 
 const hazards = [
+  // The gaps themselves are the simple hazards in Level 1.
   { x: 520, y: 456, width: 90, height: 84 },
   { x: 1040, y: 456, width: 80, height: 84 },
   { x: 1630, y: 456, width: 80, height: 84 },
@@ -64,6 +66,13 @@ const hazards = [
 ];
 
 const beacon = { x: 3060, y: 360, width: 28, height: 106 };
+const guideSigns = [
+  { x: 120, y: 430, text: "MOVE RIGHT", subtext: "Arrow keys or A / D" },
+  { x: 300, y: 305, text: "JUMP OVER GAPS", subtext: "Press Space" },
+  { x: 540, y: 255, text: "JUMP THROUGH BELOW", subtext: "Then land on top" },
+  { x: 1000, y: 260, text: "LAND FROM ABOVE", subtext: "One-way platforms" },
+  { x: 2860, y: 430, text: "FOLLOW THE BEACON", subtext: "Level 1 complete" },
+];
 let cameraX = 0;
 let state = "ready";
 let animationFrame = 0;
@@ -230,6 +239,33 @@ function drawPlatforms() {
   }
 }
 
+function drawGuideSigns() {
+  ctx.font = "700 15px Segoe UI";
+  ctx.textAlign = "center";
+
+  for (const sign of guideSigns) {
+    const x = sign.x - cameraX;
+    const labelWidth = Math.max(150, ctx.measureText(sign.text).width + 28);
+
+    ctx.fillStyle = "rgba(7, 17, 31, 0.78)";
+    ctx.strokeStyle = "rgba(94, 234, 212, 0.5)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - labelWidth / 2, sign.y - 28, labelWidth, 58, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#5eead4";
+    ctx.fillText(sign.text, x, sign.y);
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "12px Segoe UI";
+    ctx.fillText(sign.subtext, x, sign.y + 19);
+    ctx.font = "700 15px Segoe UI";
+  }
+
+  ctx.textAlign = "left";
+}
+
 function drawBeacon() {
   const x = beacon.x - cameraX;
   const glow = ctx.createRadialGradient(
@@ -296,6 +332,7 @@ function drawPlayer() {
 function draw() {
   drawBackground();
   drawPlatforms();
+  drawGuideSigns();
   drawBeacon();
   drawPlayer();
 
