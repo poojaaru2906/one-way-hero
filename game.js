@@ -243,7 +243,11 @@ function gameLoop() {
 }
 
 function setKey(event, pressed) {
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", "Enter", "KeyR"].includes(event.code)) {
+  if (
+    ["ArrowLeft", "ArrowRight", "ArrowUp", "KeyA", "KeyD", "Space", "Enter", "KeyR"].includes(
+      event.code,
+    )
+  ) {
     event.preventDefault();
   }
 
